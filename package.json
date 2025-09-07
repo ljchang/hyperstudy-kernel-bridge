@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "Local bridge service for HyperStudy to Kernel Flow2 communication",
   "main": "server.js",
+  "license": "MIT",
+  "author": "Luke Chang",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",

@@ -95,4 +95,4 @@ The bridge consists of:
 
 ## License
 
-Part of the HyperStudy project.
+MIT License - see [LICENSE](LICENSE) file for details.
