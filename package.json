@@ -1,0 +1,34 @@
+{
+  "name": "hyperstudy-kernel-bridge",
+  "version": "1.0.0",
+  "description": "Local bridge service for HyperStudy to Kernel Flow2 communication",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build-executable": "pkg . --output dist/hyperstudy-kernel-bridge",
+    "install-service-windows": "node scripts/install-windows.js",
+    "install-service-macos": "node scripts/install-macos.js",
+    "install-service-linux": "node scripts/install-linux.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "cors": "^2.8.5",
+    "ip": "^1.1.8"
+  },
+  "devDependencies": {
+    "node-windows": "^1.0.0-beta.8",
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "targets": [
+      "node18-macos-x64",
+      "node18-windows-x64",
+      "node18-linux-x64"
+    ],
+    "assets": [
+      "public/**/*"
+    ]
+  }
+}

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperStudy Kernel Bridge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card h2 {
+            color: #444;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .info-value {
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #5a67d8;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .instructions {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .instructions h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #444;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .test-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e5e5e5;
+        }
+
+        .test-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .test-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e5e5e5;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .test-input button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .test-input button:hover {
+            background: #059669;
+        }
+
+        .test-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+
+        .test-result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .connection-list {
+            margin-top: 20px;
+        }
+
+        .connection-item {
+            padding: 10px;
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .connection-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-right: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span class="status-indicator"></span>
+            HyperStudy Kernel Bridge
+        </h1>
+        <p class="subtitle">Local bridge service for Kernel Flow2 communication</p>
+
+        <div class="info-card">
+            <h2>🌐 Connection Information</h2>
+            <div class="info-grid">
+                <span class="info-label">Bridge Status:</span>
+                <span class="info-value">Active</span>
+                
+                <span class="info-label">WebSocket Port:</span>
+                <span class="info-value">
+                    <span id="wsPort">8767</span>
+                    <button class="copy-btn" onclick="copyToClipboard('ws://localhost:8767')">Copy</button>
+                </span>
+                
+                <span class="info-label">Local IP Address:</span>
+                <span class="info-value">
+                    <span id="localIP">Loading...</span>
+                    <button class="copy-btn" onclick="copyToClipboard(document.getElementById('localIP').textContent)">Copy</button>
+                </span>
+                
+                <span class="info-label">Bridge URL:</span>
+                <span class="info-value">
+                    <span id="bridgeUrl">ws://localhost:8767</span>
+                    <button class="copy-btn" onclick="copyToClipboard(document.getElementById('bridgeUrl').textContent)">Copy</button>
+                </span>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Setup Instructions</h3>
+            <ol>
+                <li>Ensure your Kernel Flow2 device is connected to the same network as this computer</li>
+                <li>Note the IP address of your Kernel device (usually shown on the acquisition computer)</li>
+                <li>In HyperStudy, when prompted for Kernel connection:
+                    <ul style="margin-top: 5px;">
+                        <li>Enter the Kernel device IP address (e.g., 192.168.50.14)</li>
+                        <li>The bridge will automatically handle the connection</li>
+                    </ul>
+                </li>
+                <li>Keep this bridge service running during your experiment</li>
+            </ol>
+        </div>
+
+        <div class="info-card">
+            <h2>📊 Bridge Statistics</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="uptime">0s</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="activeConnections">0</div>
+                    <div class="stat-label">Active Connections</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="messagesRelayed">0</div>
+                    <div class="stat-label">Messages Relayed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="bytesRelayed">0</div>
+                    <div class="stat-label">Bytes Relayed</div>
+                </div>
+            </div>
+            <div class="connection-list" id="connectionList"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔍 Test Kernel Connection</h2>
+            <p style="color: #666; margin-top: 5px;">Enter the IP address of your Kernel Flow2 device to test connectivity</p>
+            <div class="test-input">
+                <input type="text" id="testIP" placeholder="e.g., 192.168.50.14" />
+                <button onclick="testConnection()">Test Connection</button>
+            </div>
+            <div id="testResult" class="test-result"></div>
+        </div>
+    </div>
+
+    <script>
+        let statusInterval;
+
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                // Update connection info
+                document.getElementById('wsPort').textContent = data.bridge.wsPort;
+                document.getElementById('localIP').textContent = data.bridge.localIP;
+                document.getElementById('bridgeUrl').textContent = `ws://${data.bridge.localIP}:${data.bridge.wsPort}`;
+                
+                // Update stats
+                document.getElementById('uptime').textContent = formatUptime(data.bridge.uptime);
+                document.getElementById('activeConnections').textContent = data.stats.activeConnections;
+                document.getElementById('messagesRelayed').textContent = data.stats.messagesRelayed;
+                document.getElementById('bytesRelayed').textContent = formatBytes(data.stats.bytesRelayed);
+                
+                // Update connection list
+                const connectionList = document.getElementById('connectionList');
+                if (data.connections.length > 0) {
+                    connectionList.innerHTML = '<h3 style="margin-bottom: 10px;">Active Connections:</h3>' +
+                        data.connections.map(conn => `
+                            <div class="connection-item">
+                                <span><span class="connection-status"></span>Kernel Device: ${conn.kernelIP}</span>
+                                <span style="color: #666; font-size: 12px;">Connected ${formatTimestamp(conn.connectedAt)}</span>
+                            </div>
+                        `).join('');
+                } else {
+                    connectionList.innerHTML = '';
+                }
+            } catch (error) {
+                console.error('Failed to update status:', error);
+            }
+        }
+
+        async function testConnection() {
+            const ip = document.getElementById('testIP').value.trim();
+            if (!ip) {
+                alert('Please enter an IP address');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.textContent = 'Testing connection...';
+            resultDiv.className = 'test-result';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/api/test/${ip}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.textContent = `✅ Successfully connected to Kernel device at ${ip}`;
+                    resultDiv.className = 'test-result success';
+                } else {
+                    resultDiv.textContent = `❌ Failed to connect: ${result.message}`;
+                    resultDiv.className = 'test-result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `❌ Test failed: ${error.message}`;
+                resultDiv.className = 'test-result error';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback could be added here
+            });
+        }
+
+        function formatUptime(seconds) {
+            if (seconds < 60) return `${seconds}s`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+            return `${Math.floor(seconds / 86400)}d`;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes}B`;
+            if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)}KB`;
+            return `${(bytes / 1048576).toFixed(1)}MB`;
+        }
+
+        function formatTimestamp(timestamp) {
+            const seconds = Math.floor((Date.now() - timestamp) / 1000);
+            if (seconds < 60) return `${seconds}s ago`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            return `${Math.floor(seconds / 3600)}h ago`;
+        }
+
+        // Start updating status
+        updateStatus();
+        statusInterval = setInterval(updateStatus, 2000);
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            clearInterval(statusInterval);
+        });
+    </script>
+</body>
+</html>
