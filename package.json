@@ -6,8 +6,9 @@
   "license": "MIT",
   "author": "Luke Chang",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "start": "node server-ssl.js",
+    "start:no-ssl": "node server.js",
+    "dev": "node server-ssl.js",
     "build-executable": "pkg . --output dist/hyperstudy-kernel-bridge",
     "install-service-windows": "node scripts/install-windows.js",
     "install-service-macos": "node scripts/install-macos.js",
